@@ -1,0 +1,9 @@
+{
+  "name": "market-sim",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Market Sim — симулятор торговли акциями с реальными ценами Yahoo Finance",
+  "scripts": {
+    "proxy": "node proxy.js"
+  }
+}

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Market Sim — реальные акции</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="app">
+
+  <header class="header">
+    <div class="brand">📈 MARKET SIM</div>
+
+    <button class="btn btn-small hidden" id="btn-home">← В меню</button>
+
+    <div class="stat"><span class="stat-label">Тик</span><span class="stat-value" id="stat-tick">0</span></div>
+    <div class="stat"><span class="stat-label">Cash</span><span class="stat-value accent" id="stat-cash">$10,000.00</span></div>
+    <div class="stat"><span class="stat-label">P&amp;L</span><span class="stat-value" id="stat-pnl">$0.00</span></div>
+
+    <div class="header-right">
+      <button class="btn btn-mode" id="btn-predict">🎯 Угадай направление</button>
+      <button class="btn btn-profile" id="btn-profile">🦊 Профиль</button>
+      <button class="btn btn-small" id="btn-reset">Reset</button>
+    </div>
+  </header>
+
+  <!-- ГЛАВНОЕ МЕНЮ -->
+  <main class="home-view" id="home-view">
+    <div class="home-header">
+      <div class="home-title">🏠 Главное меню</div>
+      <div class="home-summary" id="home-summary"></div>
+    </div>
+    <div class="home-table-wrap">
+      <table class="home-table" id="home-table">
+        <thead>
+          <tr>
+            <th>Тикер</th>
+            <th>Компания</th>
+            <th class="num">Цена</th>
+            <th class="num">Изменение</th>
+            <th class="num">Позиция</th>
+            <th class="num">Стоимость</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="home-tbody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- ПРОФИЛЬ -->
+  <main class="profile-view hidden" id="profile-view">
+    <div class="profile-header">
+      <div class="home-title">👤 Личный кабинет</div>
+      <div class="home-summary" id="profile-summary"></div>
+    </div>
+
+    <div class="profile-grid">
+      <!-- Левая колонка: настройки профиля -->
+      <section class="profile-card">
+        <div class="profile-section-title">⚙️ Настройки профиля</div>
+        <div class="profile-avatar-row">
+          <div class="profile-avatar" id="profile-avatar">🦊</div>
+          <div class="profile-avatar-picker" id="profile-avatar-picker">
+            <button class="avatar-opt" data-avatar="🦊">🦊</button>
+            <button class="avatar-opt" data-avatar="🐯">🐯</button>
+            <button class="avatar-opt" data-avatar="🐼">🐼</button>
+            <button class="avatar-opt" data-avatar="🦁">🦁</button>
+            <button class="avatar-opt" data-avatar="🐸">🐸</button>
+            <button class="avatar-opt" data-avatar="🐨">🐨</button>
+            <button class="avatar-opt" data-avatar="🐺">🐺</button>
+            <button class="avatar-opt" data-avatar="🦄">🦄</button>
+            <button class="avatar-opt" data-avatar="🐙">🐙</button>
+            <button class="avatar-opt" data-avatar="🦖">🦖</button>
+            <button class="avatar-opt" data-avatar="🦅">🦅</button>
+            <button class="avatar-opt" data-avatar="🐳">🐳</button>
+            <button class="avatar-opt" data-avatar="🐝">🐝</button>
+            <button class="avatar-opt" data-avatar="🦋">🦋</button>
+            <button class="avatar-opt" data-avatar="🚀">🚀</button>
+            <button class="avatar-opt" data-avatar="🧠">🧠</button>
+            <button class="avatar-opt" data-avatar="💎">💎</button>
+            <button class="avatar-opt" data-avatar="👑">👑</button>
+            <button class="avatar-opt" data-avatar="🔥">🔥</button>
+            <button class="avatar-opt" data-avatar="⚡">⚡</button>
+            <button class="avatar-opt" data-avatar="🌙">🌙</button>
+            <button class="avatar-opt" data-avatar="☀️">☀️</button>
+            <button class="avatar-opt" data-avatar="🎯">🎯</button>
+            <button class="avatar-opt" data-avatar="🎩">🎩</button>
+            <button class="avatar-opt" data-avatar="🤖">🤖</button>
+            <button class="avatar-opt" data-avatar="👾">👾</button>
+            <button class="avatar-opt" data-avatar="🧙">🧙</button>
+            <button class="avatar-opt" data-avatar="🦸">🦸</button>
+            <button class="avatar-opt" data-avatar="🧛">🧛</button>
+            <button class="avatar-opt" data-avatar="🐉">🐉</button>
+            <button class="avatar-opt" data-avatar="🍀">🍀</button>
+            <button class="avatar-opt" data-avatar="⭐">⭐</button>
+          </div>
+        </div>
+
+        <label class="profile-label">Имя</label>
+        <input class="profile-input" id="profile-name" type="text" maxlength="32" placeholder="Трейдер" />
+
+        <label class="profile-label">Email (необязательно)</label>
+        <input class="profile-input" id="profile-email" type="email" maxlength="64" placeholder="you@example.com" />
+
+        <label class="profile-label">Валюта отображения</label>
+        <select class="profile-input" id="profile-currency">
+          <option value="$">$ — Доллар</option>
+          <option value="€">€ — Евро</option>
+          <option value="₽">₽ — Рубль</option>
+        </select>
+
+        <button class="btn btn-primary" id="btn-save-profile">💾 Сохранить профиль</button>
+        <div class="profile-saved" id="profile-saved"></div>
+      </section>
+
+      <!-- Правая колонка: две отдельные карточки -->
+      <div class="profile-main-col">
+        <section class="profile-card profile-holdings-card">
+          <div class="profile-section-title">📊 Мои акции</div>
+          <div class="profile-table-wrap">
+            <table class="home-table">
+              <thead>
+                <tr>
+                  <th>Тикер</th>
+                  <th>Компания</th>
+                  <th class="num">Кол-во</th>
+                  <th class="num">Средняя покупка</th>
+                  <th class="num">Текущая цена</th>
+                  <th class="num">Стоимость сейчас</th>
+                  <th class="num">P&amp;L</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="profile-holdings"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="profile-card profile-history-card">
+          <div class="profile-section-title">📜 История сделок</div>
+          <div class="history-filters">
+            <input class="profile-input history-search" id="history-search" type="text" placeholder="Поиск по тикеру..." />
+            <select class="profile-input history-type" id="history-type">
+              <option value="all">Все типы</option>
+              <option value="buy">Покупка (BUY)</option>
+              <option value="sell">Продажа (SELL)</option>
+              <option value="bet">Ставка (BET)</option>
+            </select>
+            <button class="btn btn-small" id="btn-export-history">⬇ Экспорт CSV</button>
+          </div>
+          <div class="profile-table-wrap" style="max-height:45vh; margin-top:8px;">
+            <table class="home-table history-table">
+              <thead>
+                <tr>
+                  <th>Тик</th>
+                  <th>Тип</th>
+                  <th>Тикер</th>
+                  <th class="num">Кол-во</th>
+                  <th class="num">Цена</th>
+                  <th class="num">Сумма</th>
+                  <th class="num">P&amp;L</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody"></tbody>
+            </table>
+          </div>
+          <div class="history-empty" id="history-empty" style="display:none;">Пока нет сделок</div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ГРАФИК -->
+  <div class="chart-view hidden" id="chart-view">
+    <aside class="watchlist-panel">
+      <div class="watchlist-title">🏢 Компании</div>
+      <div class="watchlist" id="watchlist"></div>
+    </aside>
+
+    <section class="chart-panel">
+      <div class="chart-toolbar">
+        <span class="chart-toolbar-title" id="chart-title">—</span>
+        <div class="chart-tools">
+          <button class="btn btn-small chart-tool-btn active" id="btn-chart-line" title="Линия">📈 Линия</button>
+          <button class="btn btn-small chart-tool-btn" id="btn-chart-candles" title="Свечи">🕯 Свечи</button>
+          <span class="chart-tools-sep"></span>
+          <button class="btn btn-small chart-tool-btn" id="btn-ind-sma" title="SMA 20">SMA</button>
+          <button class="btn btn-small chart-tool-btn" id="btn-ind-ema" title="EMA 20">EMA</button>
+          <button class="btn btn-small chart-tool-btn" id="btn-ind-rsi" title="RSI 14">RSI</button>
+          <button class="btn btn-small" id="btn-close-chart">× Закрыть</button>
+        </div>
+      </div>
+      <canvas id="chart"></canvas>
+      <div class="chart-scrollbar" id="chart-scrollbar">
+        <div class="chart-scroll-track" id="chart-scroll-track">
+          <div class="chart-scroll-thumb" id="chart-scroll-thumb"></div>
+        </div>
+        <button class="chart-follow-btn" id="chart-follow-btn">▶ LIVE</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="side-section">
+        <div class="side-title">📰 Новости</div>
+        <div class="news-list" id="news-list"></div>
+      </div>
+      <div class="side-section">
+        <div class="side-title">💼 Портфель</div>
+        <div id="portfolio"></div>
+      </div>
+    </aside>
+
+    <section class="book-panel">
+      <div class="book-header">
+        <span>📊 Стакан</span>
+        <span id="book-spread">—</span>
+      </div>
+      <div class="book-columns">
+        <div>
+          <div class="book-side-title bid">BID (покупка)</div>
+          <div id="book-bids"></div>
+        </div>
+        <div>
+          <div class="book-side-title ask">ASK (продажа)</div>
+          <div id="book-asks"></div>
+        </div>
+      </div>
+      <div class="trade-form">
+        <div class="trade-title">🎛️ Торговля</div>
+        <div class="trade-controls">
+          <input type="number" id="trade-qty" value="10" min="1" step="1" />
+          <button class="btn buy" id="btn-buy">BUY</button>
+          <button class="btn sell" id="btn-sell">SELL</button>
+        </div>
+        <div id="market-depth" style="font-size:11px; color:var(--muted); margin-top:4px;">
+          В стакане: BID 0 / ASK 0
+        </div>
+      </div>
+    </section>
+
+    <section class="tape-panel">
+      <div class="tape-title">📜 Лента сделок</div>
+      <div id="tape"></div>
+    </section>
+  </div>
+
+  <!-- РЕЖИМ «УГАДАЙ НАПРАВЛЕНИЕ» -->
+  <div class="predict-view hidden" id="predict-view">
+    <aside class="watchlist-panel">
+      <div class="watchlist-title">🏢 Компании</div>
+      <div class="watchlist" id="predict-watchlist"></div>
+    </aside>
+
+    <section class="predict-main">
+      <div class="predict-header">
+        <div class="predict-title" id="predict-title">🎯 Угадай направление</div>
+        <div class="predict-stats" id="predict-stats"></div>
+      </div>
+
+      <div class="predict-chart-wrap">
+        <canvas id="predict-chart"></canvas>
+        <div class="predict-fog" id="predict-fog">
+          <span>Что дальше? ⬆ или ⬇</span>
+        </div>
+      </div>
+
+      <div class="predict-bet-row">
+        <span class="predict-bet-label">Ставка:</span>
+        <input class="predict-bet-input" id="predict-bet" type="number" min="1" step="1" value="10" />
+        <button class="btn btn-small bet-preset" data-bet="10">$10</button>
+        <button class="btn btn-small bet-preset" data-bet="50">$50</button>
+        <button class="btn btn-small bet-preset" data-bet="100">$100</button>
+        <button class="btn btn-small bet-preset" data-bet="max">MAX</button>
+        <span class="predict-bet-balance" id="predict-bet-balance"></span>
+      </div>
+
+      <div class="predict-controls">
+        <button class="btn predict-up" id="btn-predict-up">⬆ ВВЕРХ</button>
+        <button class="btn predict-down" id="btn-predict-down">⬇ ВНИЗ</button>
+        <button class="btn btn-small" id="btn-predict-next" style="display:none;">Следующий раунд →</button>
+      </div>
+
+      <div class="predict-message" id="predict-message"></div>
+    </section>
+  </div>
+
+  <!-- Модалка подтверждения Reset -->
+  <div class="modal-backdrop hidden" id="reset-modal">
+    <div class="modal">
+      <div class="modal-title">⚠️ Сбросить всё?</div>
+      <div class="modal-text">
+        Будут удалены <b>все данные</b>:<br>
+        • деньги и позиции по акциям<br>
+        • история сделок и ставок<br>
+        • статистика предсказаний<br>
+        • профиль (имя, аватар, валюта)<br>
+        • сохранённые цены и графики<br><br>
+        Это действие <b style="color:var(--red)">нельзя отменить</b>.
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="btn-reset-cancel">Отмена</button>
+        <button class="btn btn-danger" id="btn-reset-confirm">Да, удалить всё</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
