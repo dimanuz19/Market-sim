@@ -7,7 +7,11 @@ export function setTradeSaveCallback(cb) {
 }
 
 export function fmtMoney(x) {
-  return state.currencySymbol + x.toFixed(2);
+  const cur = state.profile.currency || '$';
+  const code = cur === '€' ? 'EUR' : cur === '₽' ? 'RUB' : 'USD';
+  const rate = (state.rates && state.rates[code]) || 1;
+  const value = x * rate;
+  return cur + value.toFixed(2);
 }
 
 export function userBuy(qty) {

@@ -8,6 +8,7 @@ import { renderHome } from './home.js';
 import { renderProfile, bindProfileEvents } from './profile.js';
 import { initPredict, renderPredict, predictStep, resizePredictCanvas, exportPredictState, importPredictState } from './predict.js';
 import { saveGame, loadGame, clearAll } from './storage.js';
+import { pollRates } from './market.js';
 
 let saveTimer = null;
 let isResetting = false;
@@ -88,6 +89,7 @@ function reset() {
 function restoreFromSave() {
   const saved = loadGame();
   if (!saved) return false;
+    if (saved.rates) state.rates = saved.rates;
 
   state.tick = saved.tick || 0;
   state.activeId = saved.activeId || 'AAPL';
@@ -146,7 +148,10 @@ document.getElementById('watchlist').addEventListener('click', (e) => {
   doSave();
 });
 
-document.getElementById('btn-home').addEventListener('click', () => setView('home'));
+const brandHome = document.getElementById('brand-home');
+if (brandHome) {
+  brandHome.addEventListener('click', () => setView('home'));
+}
 document.getElementById('btn-close-chart').addEventListener('click', () => setView('home'));
 document.getElementById('btn-profile').addEventListener('click', () => setView('profile'));
 document.getElementById('btn-predict').addEventListener('click', () => {
@@ -196,6 +201,8 @@ resizeCanvas();
 renderAll();
 
 loadInitialHistory(renderAll);
+pollRates(renderAll);
+setInterval(() => pollRates(renderAll), 5 * 60 * 1000);
 
 saveTimer = setInterval(doSave, 5000);
 
@@ -217,3 +224,6 @@ window.addEventListener('trade:updated', () => {
 });
 
 window.marketSim = { state, step, userBuy, userSell, loadInitialHistory, pollYahoo, setView, openStock, views, activeStock, doSave };
+window.addEventListener('currency:changed', () => {
+  pollRates(renderAll);
+});

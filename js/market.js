@@ -1,6 +1,25 @@
 import { OrderBook } from './orderbook.js';
 import { state, ensureView } from './state.js';
 import { PROXY_QUOTE, PROXY_HISTORY, CACHE_KEY } from './config.js';
+import { PROXY_RATES } from './config.js';
+
+export async function pollRates(onRender) {
+  try {
+    const res = await fetch(PROXY_RATES);
+    if (!res.ok) throw new Error('rates HTTP ' + res.status);
+    const data = await res.json();
+    if (data && data.rates) {
+      state.rates = {
+        USD: 1,
+        EUR: data.rates.EUR || state.rates.EUR,
+        RUB: data.rates.RUB || state.rates.RUB,
+      };
+    }
+  } catch (e) {
+    // тихо: оставляем предыдущие курсы
+  }
+  if (onRender) onRender();
+}
 
 export const COMPANIES = [
   { id: 'AAPL',  name: 'Apple Inc.',         start: 18900 },

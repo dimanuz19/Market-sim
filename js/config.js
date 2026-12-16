@@ -6,6 +6,7 @@ const isLocal =
 export const PROXY_BASE = isLocal ? 'http://localhost:8787' : '';
 export const PROXY_QUOTE = isLocal ? `${PROXY_BASE}/quote` : '/api/quote';
 export const PROXY_HISTORY = isLocal ? `${PROXY_BASE}/history` : '/api/history';
+export const PROXY_RATES = isLocal ? `${PROXY_BASE}/rates` : '/api/rates';
 
 export const TICK_MS = 1000;
 export const POLL_MS = 5000;

@@ -42,6 +42,8 @@ export const state = {
   profile: loadProfile(),
   currencySymbol: '$',
   restoredFromSave: false,
+  rates: { USD: 1, EUR: 0.92, RUB: 92.0 },
+  baseCurrency: 'USD',
 };
 
 state.currencySymbol = state.profile.currency || '$';

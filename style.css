@@ -588,13 +588,16 @@ input[type="number"]::-webkit-inner-spin-button {
   cursor: not-allowed;
 }
 
+#btn-home { display: none !important; }
+
 /* ============================================================
-   МОБИЛЬНАЯ АДАПТАЦИЯ (<= 900px)
+   МОБИЛЬНАЯ АДАПТАЦИЯ (исправленная)
    ============================================================ */
 @media (max-width: 900px) {
   html, body {
     font-size: 13px;
     overflow: auto;
+    -webkit-text-size-adjust: 100%;
   }
 
   .app {
@@ -602,12 +605,14 @@ input[type="number"]::-webkit-inner-spin-button {
     min-height: 100vh;
   }
 
+  /* Шапка */
   .header {
-    padding: 10px 12px;
-    gap: 10px;
+    padding: 8px 10px;
+    gap: 8px;
   }
   .brand {
     font-size: 13px;
+    cursor: pointer;
   }
   .header-right {
     width: 100%;
@@ -615,7 +620,7 @@ input[type="number"]::-webkit-inner-spin-button {
     flex-wrap: wrap;
   }
   .stat {
-    min-width: 68px;
+    min-width: 64px;
   }
   .stat-value {
     font-size: 13px;
@@ -626,41 +631,21 @@ input[type="number"]::-webkit-inner-spin-button {
     padding: 6px 10px;
   }
 
-  /* ГЛАВНОЕ МЕНЮ */
-  .home-view {
-    overflow: visible;
-  }
+  /* Главное меню */
+  .home-view { overflow: visible; }
   .home-header {
     padding: 10px 12px;
     flex-direction: column;
     align-items: flex-start;
   }
-  .home-summary {
-    gap: 10px;
-    font-size: 11px;
-  }
-  .home-table-wrap {
-    padding: 6px 8px 16px;
-    overflow-x: auto;
-  }
-  .home-table {
-    min-width: 640px;
-  }
-  .home-table th,
-  .home-table td {
-    padding: 6px 8px;
-    font-size: 11px;
-  }
-  .home-table th:nth-child(2),
-  .home-table td:nth-child(2) {
-    display: none; /* скрываем длинное название компании */
-  }
+  .home-summary { gap: 10px; font-size: 11px; }
+  .home-table-wrap { padding: 6px 8px 16px; overflow-x: auto; }
+  .home-table { min-width: 620px; }
+  .home-table th, .home-table td { padding: 6px 8px; font-size: 11px; }
+  .home-table th:nth-child(2), .home-table td:nth-child(2) { display: none; }
 
-  /* ПРОФИЛЬ */
-  .profile-view {
-    overflow-y: auto;
-    padding-bottom: 20px;
-  }
+  /* Профиль */
+  .profile-view { overflow-y: auto; padding-bottom: 20px; }
   .profile-header {
     padding: 10px 12px;
     flex-direction: column;
@@ -671,53 +656,31 @@ input[type="number"]::-webkit-inner-spin-button {
     padding: 12px;
     gap: 12px;
   }
-  .profile-main-col {
-    gap: 12px;
-  }
-  .profile-card {
-    padding: 12px;
-  }
-  .profile-section-title {
-    font-size: 12px;
-    margin-bottom: 10px;
-  }
+  .profile-main-col { gap: 12px; }
+  .profile-card { padding: 12px; }
+  .profile-section-title { font-size: 12px; margin-bottom: 10px; }
   .profile-avatar-picker {
     max-width: 100%;
     grid-template-columns: repeat(auto-fill, minmax(32px, 1fr));
   }
-  .profile-table-wrap {
-    max-height: none;
-    overflow-x: auto;
-  }
-  .profile-table-wrap .home-table {
-    min-width: 620px;
-  }
-  .history-filters {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .history-search,
-  .history-type {
-    max-width: 100%;
-  }
+  .profile-table-wrap { max-height: none; overflow-x: auto; }
+  .profile-table-wrap .home-table { min-width: 600px; }
+  .history-filters { flex-direction: column; align-items: stretch; }
+  .history-search, .history-type { max-width: 100%; }
 
-  /* ГРАФИК */
+  /* ============ ГРАФИК ============ */
   .chart-view {
     display: flex;
     flex-direction: column;
     height: auto;
   }
 
-  /* watchlist сверху — горизонтальный список */
   .watchlist-panel {
     order: 1;
     max-height: 92px;
     border-bottom: 1px solid var(--border);
   }
-  .watchlist-title {
-    padding: 6px 10px;
-    font-size: 10px;
-  }
+  .watchlist-title { padding: 6px 10px; font-size: 10px; }
   .watchlist {
     flex-direction: row;
     overflow-x: auto;
@@ -725,27 +688,22 @@ input[type="number"]::-webkit-inner-spin-button {
     padding: 4px 6px;
     gap: 4px;
     white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
   }
   .watch-row {
     min-width: 118px;
     padding: 5px 7px;
     flex-shrink: 0;
   }
-  .watch-ticker,
-  .watch-price {
-    font-size: 11px;
-  }
-  .watch-name,
-  .watch-change {
-    font-size: 9px;
-  }
+  .watch-ticker, .watch-price { font-size: 11px; }
+  .watch-name, .watch-change { font-size: 9px; }
 
-  /* график — большой и удобный */
   .chart-panel {
     order: 2;
-    height: 360px;
-    min-height: 360px;
+    height: 380px;
+    min-height: 380px;
     border-bottom: 1px solid var(--border);
+    touch-action: none; /* чтобы график ловил жесты пальцем */
   }
   .chart-toolbar {
     left: 6px;
@@ -755,80 +713,47 @@ input[type="number"]::-webkit-inner-spin-button {
     align-items: flex-start;
     gap: 4px;
   }
-  .chart-toolbar-title {
-    font-size: 11px;
-  }
-  .chart-tools {
-    gap: 3px;
-  }
-  .chart-tool-btn {
-    padding: 3px 6px;
-    font-size: 9px;
-  }
+  .chart-toolbar-title { font-size: 11px; }
+  .chart-tools { gap: 3px; }
+  .chart-tool-btn { padding: 3px 6px; font-size: 9px; }
+
   .chart-scrollbar {
     left: 6px;
     right: 6px;
     bottom: 2px;
+    height: 22px;
+    touch-action: none;
+  }
+  .chart-scroll-track { height: 10px; border-radius: 5px; }
+  .chart-scroll-thumb {
+    height: 100%;
+    min-width: 18px;
+    border-radius: 5px;
   }
 
-  /* лента сделок */
   .tape-panel {
     order: 3;
     max-height: 160px;
     border-bottom: 1px solid var(--border);
   }
-  .tape-row {
-    font-size: 11px;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
+  .tape-row { font-size: 11px; gap: 6px; flex-wrap: wrap; }
 
-  /* портфель и новости */
-  .side {
-    order: 4;
-    overflow: visible;
-  }
-  .side-section {
-    padding: 8px 10px;
-  }
-  .news-list {
-    max-height: 140px;
-  }
-  .news-item {
-    font-size: 10px;
-  }
+  .side { order: 4; overflow: visible; }
+  .side-section { padding: 8px 10px; }
+  .news-list { max-height: 140px; }
+  .news-item { font-size: 10px; }
 
-  /* стакан */
   .book-panel {
     order: 5;
     border-top: 1px solid var(--border);
   }
-  .book-header {
-    padding: 6px 10px;
-    font-size: 10px;
-  }
-  .book-columns {
-    padding: 6px 10px;
-    max-height: 170px;
-  }
-  .book-row {
-    font-size: 11px;
-  }
-  .trade-form {
-    padding: 10px;
-  }
-  .trade-controls {
-    gap: 8px;
-  }
-  .trade-controls input {
-    width: 80px;
-    font-size: 14px;
-    padding: 8px;
-  }
-  .trade-controls .btn {
-    padding: 8px 10px;
-    font-size: 13px;
-  }
+  .book-header { padding: 6px 10px; font-size: 10px; }
+  .book-columns { padding: 6px 10px; max-height: 170px; }
+  .book-row { font-size: 11px; }
+  .trade-form { padding: 10px; }
+  .trade-controls { gap: 8px; }
+  .trade-controls input { width: 80px; font-size: 14px; padding: 8px; }
+  .trade-controls .btn { padding: 8px 10px; font-size: 13px; }
 
   /* ============ PREDICT ============ */
   .predict-view {
@@ -840,106 +765,74 @@ input[type="number"]::-webkit-inner-spin-button {
     max-height: 92px;
     border-bottom: 1px solid var(--border);
   }
-  .predict-main {
-    order: 2;
-  }
+  .predict-main { order: 2; }
   .predict-header {
     padding: 8px 10px;
     flex-direction: column;
     align-items: flex-start;
     gap: 6px;
   }
-  .predict-title {
-    font-size: 13px;
-  }
-  .predict-stats {
-    gap: 8px;
-    font-size: 11px;
-  }
+  .predict-title { font-size: 13px; }
+  .predict-stats { gap: 8px; font-size: 11px; }
   .predict-chart-wrap {
     height: 320px;
     flex: none;
+    touch-action: none;
   }
-  .predict-fog {
-    width: 34%;
-    font-size: 11px;
-    padding: 0 6px;
-  }
+  .predict-fog { width: 34%; font-size: 11px; padding: 0 6px; }
+
+  /* Ставка — все кнопки в одну строку */
   .predict-bet-row {
-    padding: 10px;
-    gap: 6px;
+    padding: 8px 10px 4px;
+    gap: 4px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    align-items: center;
   }
+  .predict-bet-label { display: none; }
   .predict-bet-input {
-    width: 78px;
+    width: 68px;
     font-size: 13px;
+    padding: 6px 6px;
+    flex-shrink: 0;
   }
-  .predict-controls {
-    padding: 10px;
-    gap: 8px;
+  .bet-preset {
+    padding: 4px 7px;
+    font-size: 10px;
+    flex-shrink: 0;
+    min-width: 40px;
+    text-align: center;
   }
-  .predict-up,
-  .predict-down {
+  .predict-bet-balance {
+    display: none;
+  }
+
+  .predict-controls { padding: 10px; gap: 8px; }
+  .predict-up, .predict-down {
     min-width: 0;
     flex: 1;
     padding: 12px 8px;
     font-size: 13px;
   }
-  .predict-message {
-    padding: 0 10px 12px;
-    font-size: 12px;
-  }
+  .predict-message { padding: 0 10px 12px; font-size: 12px; }
 
   /* Модалка */
-  .modal {
-    padding: 16px;
-  }
-  .modal-title {
-    font-size: 14px;
-  }
-  .modal-text {
-    font-size: 12px;
-  }
-  .modal-actions {
-    flex-direction: column-reverse;
-  }
-  .modal-actions .btn {
-    width: 100%;
-    padding: 10px;
-  }
+  .modal { padding: 16px; }
+  .modal-title { font-size: 14px; }
+  .modal-text { font-size: 12px; }
+  .modal-actions { flex-direction: column-reverse; }
+  .modal-actions .btn { width: 100%; padding: 10px; }
 }
 
-/* ============================================================
-   ОЧЕНЬ МАЛЕНЬКИЕ ЭКРАНЫ (<= 420px)
-   ============================================================ */
 @media (max-width: 420px) {
-  .brand {
-    font-size: 12px;
-  }
-  .btn-profile,
-  .btn-mode {
-    font-size: 10px;
-    padding: 5px 8px;
-  }
-  .stat {
-    min-width: 58px;
-  }
-  .stat-label {
-    font-size: 8px;
-  }
-  .stat-value {
-    font-size: 12px;
-  }
-  .chart-panel {
-    height: 300px;
-    min-height: 300px;
-  }
-  .predict-chart-wrap {
-    height: 270px;
-  }
-  .home-table {
-    min-width: 560px;
-  }
-  .profile-table-wrap .home-table {
-    min-width: 560px;
-  }
+  .brand { font-size: 12px; }
+  .btn-profile, .btn-mode { font-size: 10px; padding: 5px 8px; }
+  .stat { min-width: 56px; }
+  .stat-label { font-size: 8px; }
+  .stat-value { font-size: 12px; }
+  .chart-panel { height: 320px; min-height: 320px; }
+  .predict-chart-wrap { height: 280px; }
+  .home-table { min-width: 540px; }
+  .profile-table-wrap .home-table { min-width: 540px; }
 }

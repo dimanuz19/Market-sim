@@ -143,42 +143,11 @@ function updateToolbarButtons() {
 
 // ---------- Ползунок ----------
 function bindScrollbarEvents() {
-  if (track) {
-    track.addEventListener('mousedown', (e) => {
-      if (e.target === thumb) return;
-      const rect = track.getBoundingClientRect();
-      const rel = (e.clientX - rect.left) / rect.width;
-      const stock = activeStock();
-      const view = ensureView(stock.id);
-      const dataLen = stock.historyCents.length;
-      const visible = chartGeom ? (chartGeom.endIdx - chartGeom.startIdx + 1) : dataLen;
-      let newStart = Math.floor(rel * dataLen) - visible / 2;
-      let newEnd = newStart + visible - 1;
-      if (newStart < 0) { newStart = 0; newEnd = visible - 1; }
-      if (newEnd > dataLen - 1) { newEnd = dataLen - 1; newStart = dataLen - visible; }
-      view.startIdx = Math.max(0, newStart);
-      view.endIdx = Math.min(dataLen - 1, newEnd);
-      view.followRight = (view.endIdx >= dataLen - 1 - 0.01);
-      drawChart(); updateScrollbar();
-    });
-  }
-  if (thumb) {
-    thumb.addEventListener('mousedown', (e) => {
-      e.stopPropagation();
-      scrollDrag.active = true;
-      scrollDrag.startX = e.clientX;
-      scrollDrag.startLeft = parseFloat(thumb.style.left) || 0;
-      canvas.style.cursor = 'grabbing';
-    });
-  }
-  window.addEventListener('mousemove', (e) => {
-    if (!scrollDrag.active) return;
-    const trackW = track.clientWidth;
-    const thumbW = parseFloat(thumb.style.width) || 12;
-    const maxLeft = trackW - thumbW;
-    const dx = e.clientX - scrollDrag.startX;
-    let newLeft = Math.max(0, Math.min(maxLeft, scrollDrag.startLeft + dx));
-    const ratio = newLeft / Math.max(1, maxLeft);
+  let startLeftTouch = 0;
+  let startXTouch = 0;
+  let touchActive = false;
+
+  function setViewFromRatio(ratio) {
     const stock = activeStock();
     const view = ensureView(stock.id);
     const dataLen = stock.historyCents.length;
@@ -188,17 +157,75 @@ function bindScrollbarEvents() {
     view.endIdx = Math.min(dataLen - 1, view.startIdx + visible - 1);
     view.followRight = (view.endIdx >= dataLen - 1 - 0.01);
     drawChart();
-    thumb.style.left = newLeft + 'px';
-    if (followBtn) {
-      followBtn.classList.toggle('off', !view.followRight);
-      followBtn.textContent = view.followRight ? '▶ LIVE' : '▶ Follow';
-    }
-  });
-  window.addEventListener('mouseup', () => {
-    if (scrollDrag.active) {
-      scrollDrag.active = false;
-      canvas.style.cursor = 'crosshair';
-    }
+    updateScrollbar();
+  }
+
+  if (track) {
+    track.addEventListener('mousedown', (e) => {
+      if (e.target === thumb) return;
+      const rect = track.getBoundingClientRect();
+      const rel = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      setViewFromRatio(rel);
+    });
+    track.addEventListener('touchstart', (e) => {
+      if (e.target === thumb) return;
+      const rect = track.getBoundingClientRect();
+      const rel = Math.max(0, Math.min(1, (e.touches[0].clientX - rect.left) / rect.width));
+      setViewFromRatio(rel);
+      e.preventDefault();
+    }, { passive: false });
+  }
+
+  if (thumb) {
+    const startDrag = (clientX) => {
+      touchActive = true;
+      startXTouch = clientX;
+      startLeftTouch = parseFloat(thumb.style.left) || 0;
+    };
+    const moveDrag = (clientX) => {
+      if (!touchActive) return;
+      const trackW = track.clientWidth;
+      const thumbW = parseFloat(thumb.style.width) || 12;
+      const maxLeft = trackW - thumbW;
+      const dx = clientX - startXTouch;
+      const newLeft = Math.max(0, Math.min(maxLeft, startLeftTouch + dx));
+      const ratio = newLeft / Math.max(1, maxLeft);
+      setViewFromRatio(ratio);
+      thumb.style.left = newLeft + 'px';
+      if (followBtn) {
+        const stock = activeStock();
+        const view = ensureView(stock.id);
+        followBtn.classList.toggle('off', !view.followRight);
+        followBtn.textContent = view.followRight ? '▶ LIVE' : '▶ Follow';
+      }
+    };
+    const endDrag = () => { touchActive = false; };
+
+    thumb.addEventListener('mousedown', (e) => {
+      e.stopPropagation();
+      startDrag(e.clientX);
+      canvas.style.cursor = 'grabbing';
+    });
+    window.addEventListener('mousemove', (e) => { if (touchActive) moveDrag(e.clientX); });
+    window.addEventListener('mouseup', () => { if (touchActive) { endDrag(); canvas.style.cursor = 'crosshair'; } });
+
+    thumb.addEventListener('touchstart', (e) => {
+      e.stopPropagation();
+      startDrag(e.touches[0].clientX);
+      e.preventDefault();
+    }, { passive: false });
+    thumb.addEventListener('touchmove', (e) => {
+      e.stopPropagation();
+      moveDrag(e.touches[0].clientX);
+      e.preventDefault();
+    }, { passive: false });
+    thumb.addEventListener('touchend', endDrag);
+    thumb.addEventListener('touchcancel', endDrag);
+  }
+
+  window.addEventListener('mousemove', (e) => {
+    if (!scrollDrag.active) return;
+    // старое поведение для мыши (если вдруг осталось)
   });
 }
 

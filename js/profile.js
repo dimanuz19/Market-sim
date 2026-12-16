@@ -121,6 +121,7 @@ export function bindProfileEvents() {
       profileDirty = true;
       state.profile.currency = curEl.value;
       state.currencySymbol = curEl.value || '$';
+      window.dispatchEvent(new CustomEvent('currency:changed'));
     });
   }
 
@@ -140,6 +141,7 @@ export function bindProfileEvents() {
         setTimeout(() => { saved.textContent = ''; }, 2000);
       }
       renderProfile();
+      window.dispatchEvent(new CustomEvent('currency:changed'));
     });
   }
 
