@@ -97,3 +97,63 @@ function pushHistory(stock) {
     if (v.followRight) v.endIdx = stock.historyCents.length - 1;
   }
 }
+
+/**
+ * Продать все имеющиеся акции по всем компаниям по рыночной цене.
+ * Возвращает { totalQty, totalProceedsCents, details }.
+ */
+export function userSellAll() {
+  let totalQty = 0;
+  let totalProceedsCents = 0;
+  const details = [];
+
+  for (const stock of state.stocks) {
+    const pos = state.positions[stock.id] || 0;
+    if (pos <= 0) continue;
+
+    stock.book.ensureLiquidity();
+    const result = stock.book.marketSell(pos);
+    if (result.filled === 0) continue;
+
+    const avgBuy = state.avgBuyCents[stock.id] || 0;
+    const pnlCents = Math.round((result.avgPrice - avgBuy) * result.filled);
+
+    state.positions[stock.id] -= result.filled;
+    if (state.positions[stock.id] === 0) state.avgBuyCents[stock.id] = 0;
+
+    state.cashCents += result.avgPrice * result.filled;
+    stock.tradeCount++;
+
+    state.userTrades.push({
+      side: 'sell',
+      ticker: stock.id,
+      qty: result.filled,
+      price: result.avgPrice,
+      tick: state.tick,
+      ts: Date.now(),
+      pnlCents,
+      historyIdx: stock.historyCents.length - 1,
+    });
+
+    addTape('sell', stock, result.avgPrice, result.filled, 'YOU');
+    addNews(`✅ Продано ${result.filled} ${stock.id} @ ${fmtMoney(result.avgPrice / 100)}`, 'pos');
+
+    stock.priceCents = stock.book.lastPrice;
+    pushHistory(stock);
+
+    totalQty += result.filled;
+    totalProceedsCents += result.avgPrice * result.filled;
+    details.push({
+      ticker: stock.id,
+      qty: result.filled,
+      avgPrice: result.avgPrice,
+      pnlCents,
+    });
+  }
+
+  if (totalQty > 0) {
+    if (typeof onTradeSave === 'function') onTradeSave();
+  }
+
+  return { totalQty, totalProceedsCents, details };
+}

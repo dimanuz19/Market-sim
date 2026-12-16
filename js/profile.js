@@ -1,5 +1,5 @@
 import { state, saveProfile } from './state.js';
-import { fmtMoney } from './trading.js';
+import { fmtMoney, userSellAll } from './trading.js';
 import { renderHistory, bindHistoryEvents } from './history.js';
 
 let profileDirty = false;
@@ -77,6 +77,14 @@ export function renderProfile() {
     }
   }
 
+    // Кнопка «Продать всё» активна только когда есть позиции
+  const btnSellAll = document.getElementById('btn-sell-all');
+  if (btnSellAll) {
+    const totalQty = state.stocks.reduce((s, x) => s + (state.positions[x.id] || 0), 0);
+    btnSellAll.disabled = totalQty <= 0;
+    btnSellAll.title = totalQty > 0 ? `Продать все акции (${totalQty} шт.)` : 'Нет акций для продажи';
+  }
+
   // История сделок
   renderHistory();
 }
@@ -136,4 +144,19 @@ export function bindProfileEvents() {
   }
 
   bindHistoryEvents();
+
+    const btnSellAll = document.getElementById('btn-sell-all');
+  if (btnSellAll) {
+    btnSellAll.addEventListener('click', () => {
+      const totalQty = state.stocks.reduce((s, x) => s + (state.positions[x.id] || 0), 0);
+      if (totalQty <= 0) return;
+      if (!confirm(`Продать все акции (${totalQty} шт.) по текущей рыночной цене?`)) return;
+      const res = userSellAll();
+      if (res.totalQty > 0) {
+        // уведомление в новости
+        // (addNews уже вызвано внутри userSellAll для каждого тикера)
+        window.dispatchEvent(new CustomEvent('trade:updated'));
+      }
+    });
+  }
 }

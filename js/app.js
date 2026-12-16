@@ -211,4 +211,9 @@ window.addEventListener('beforeunload', () => {
   doSave();
 });
 
+window.addEventListener('trade:updated', () => {
+  renderAll();
+  doSave();
+});
+
 window.marketSim = { state, step, userBuy, userSell, loadInitialHistory, pollYahoo, setView, openStock, views, activeStock, doSave };
